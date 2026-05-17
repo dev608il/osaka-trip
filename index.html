@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오사카 여행 플래너</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- 구글 폰트 또는 아이콘 라이브러리 (예: Font Awesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Maps API 로드를 위한 스크립트 (YOUR_API_KEY_HERE를 실제 API 키로 교체) -->
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY_HERE&callback=initMap"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 섹션 -->
+        <header class="main-header">
+            <button class="menu-button"><i class="fas fa-bars"></i></button>
+            <h1>Osaka Trip</h1>
+            <div class="user-profile">
+                <img src="img/default-profile.png" alt="프로필 사진">
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main class="content">
+            <!-- 탭 메뉴 (Day 1, Day 2 등) -->
+            <nav class="day-tabs">
+                <button class="tab-button active" data-day="1">DAY 1</button>
+                <button class="tab-button" data-day="2">DAY 2</button>
+                <button class="tab-button" data-day="3">DAY 3</button>
+                <button class="tab-button add-day-button"><i class="fas fa-plus"></i></button>
+            </nav>
+
+            <!-- 각 섹션 (기본은 위시리스트/일정) -->
+            <section id="wishlist-itinerary" class="active">
+                <h2>나의 위시리스트 & 일정</h2>
+                <div class="wishlist-input">
+                    <input type="text" id="wishlistItemInput" placeholder="가고 싶은 장소를 입력하세요">
+                    <button id="addWishlistItemButton"><i class="fas fa-plus"></i></button>
+                </div>
+                <ul id="wishlist">
+                    <!-- 위시리스트 아이템들이 JS로 동적으로 추가될 곳 -->
+                    <li>
+                        <div class="item-info">
+                            <h3>도톤보리 글리코상</h3>
+                            <p>오사카의 상징! 밤에 꼭 가야함.</p>
+                        </div>
+                        <div class="item-meta">
+                            <span class="voters">
+                                <i class="fas fa-user-circle"></i><i class="fas fa-user-circle"></i> 2/3
+                            </span>
+                        </div>
+                    </li>
+                </ul>
+
+                <h3>DAY 1 일정</h3>
+                <ul id="itinerary-list-day1" class="itinerary-list">
+                    <!-- 일정 아이템들이 JS로 동적으로 추가될 곳 -->
+                    <li>
+                        <div class="time-location">
+                            <span class="time">10:00 AM</span>
+                            <span class="location">쿠로몬 시장</span>
+                        </div>
+                        <div class="travel-info">
+                            <i class="fas fa-walking"></i> 1.5 km, 18 min walk
+                        </div>
+                        <div class="notes-photos">
+                            <button class="toggle-details"><i class="fas fa-chevron-down"></i></button>
+                            <div class="details-content hidden">
+                                <p>메모: 해산물 맛집 탐방 예정!</p>
+                                <img src="img/kuromon.jpg" alt="쿠로몬 시장" class="itinerary-photo">
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <section id="map-view" class="hidden">
+                <h2>지도</h2>
+                <div id="map"></div>
+                <div id="nearby-places">
+                    <h3>내 주변 추천 장소</h3>
+                    <ul id="nearby-places-list">
+                        <!-- 주변 장소 목록이 JS로 동적으로 추가될 곳 -->
+                    </ul>
+                </div>
+            </section>
+
+            <section id="shopping-list" class="hidden">
+                <h2>쇼핑리스트</h2>
+                <nav class="shop-tabs">
+                    <button class="shop-tab active" data-shop="daiso">다이소</button>
+                    <button class="shop-tab" data-shop="lawson">로손</button>
+                    <button class="shop-tab" data-shop="donquixote">돈키호테</button>
+                </nav>
+                <div id="shop-items-container">
+                    <!-- 쇼핑 아이템들이 JS로 동적으로 로드될 곳 -->
+                    <ul id="daiso-items" class="shop-item-list active">
+                        <li>
+                            <input type="checkbox" id="item1">
+                            <label for="item1">카라아게군 (로손)</label>
+                            <span class="price">150엔</span>
+                        </li>
+                    </ul>
+                    <ul id="lawson-items" class="shop-item-list hidden"></ul>
+                    <ul id="donquixote-items" class="shop-item-list hidden"></ul>
+                </div>
+            </section>
+
+            <section id="budget" class="hidden">
+                <h2>가계부</h2>
+                <div class="receipt-upload">
+                    <input type="file" id="receiptImageInput" accept="image/*">
+                    <label for="receiptImageInput" class="upload-button"><i class="fas fa-camera"></i> 영수증 업로드</label>
+                </div>
+                <div id="receipt-details">
+                    <!-- 영수증 인식 결과가 여기에 표시 -->
+                    <p>최근 지출: </p>
+                    <ul>
+                        <li><span class="date">2023.10.27</span> - <span class="store">패밀리마트 난바점</span> - <span class="item">초코소라빵</span> - <span class="amount">150엔</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="settings" class="hidden">
+                <h2>설정</h2>
+                <button id="google-login-button" class="google-button"><i class="fab fa-google"></i> 구글로 로그인</button>
+                <!-- 추가 설정 항목들 -->
+            </section>
+        </main>
+
+        <!-- 하단 내비게이션 바 -->
+        <nav class="bottom-nav">
+            <button class="nav-button active" data-target="wishlist-itinerary"><i class="fas fa-list-check"></i><span>위시 & 일정</span></button>
+            <button class="nav-button" data-target="map-view"><i class="fas fa-map-marker-alt"></i><span>지도</span></button>
+            <button class="nav-button" data-target="shopping-list"><i class="fas fa-shopping-bag"></i><span>쇼핑</span></button>
+            <button class="nav-button" data-target="budget"><i class="fas fa-wallet"></i><span>가계부</span></button>
+            <button class="nav-button" data-target="settings"><i class="fas fa-cog"></i><span>설정</span></button>
+        </nav>
+
+        <!-- 챗봇 플로팅 버튼 -->
+        <button id="chatbot-button" class="chatbot-button"><img src="img/chatbot-icon.png" alt="챗봇"></i></button>
+        <div id="chatbot-popup" class="chatbot-popup hidden">
+            <div class="chatbot-header">
+                <h3>오사카 챗봇</h3>
+                <button class="close-chatbot"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chatbot-body" id="chatbot-messages">
+                <!-- 챗봇 메시지가 여기에 표시 -->
+                <div class="message bot">안녕하세요! 오사카 여행 도우미입니다. 무엇을 도와드릴까요?</div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbot-input-field" placeholder="질문을 입력하세요...">
+                <button id="send-chatbot-message"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
